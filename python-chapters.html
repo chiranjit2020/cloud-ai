@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Python for AI — CloudAI Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --python: #FFD93D;
+  --python-dim: rgba(255,217,61,0.12);
+  --python2: #4BC8E8;
+  --green: #00E5A0;
+  --pink: #FF6B9D;
+  --bg: #0A0A14;
+  --surface: #11111D;
+  --card: #16162A;
+  --border: rgba(255,255,255,0.07);
+  --text: #EEEDF8;
+  --muted: #8889AA;
+  --radius: 14px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.7; overflow-x: hidden; }
+
+.shell { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 285px; flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0; bottom: 0;
+  overflow-y: auto; padding: 1.5rem 0; z-index: 50;
+  transition: transform 0.3s;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.sidebar-logo {
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 800;
+  background: linear-gradient(90deg, var(--python), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  padding: 0 1.5rem 1.25rem; border-bottom: 1px solid var(--border); display: block;
+}
+.sidebar-sub { font-size: 0.72rem; color: var(--muted); padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--border); letter-spacing: 0.04em; }
+
+.track-label-sb {
+  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;
+  padding: 1.1rem 1.5rem 0.4rem; color: var(--python);
+}
+.sb-item {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.55rem 1.5rem; cursor: pointer; font-size: 0.875rem; color: var(--muted);
+  transition: all 0.18s; border-left: 2px solid transparent;
+}
+.sb-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.sb-item.active { color: var(--text); background: rgba(255,217,61,0.06); border-left-color: var(--python); }
+.sb-item-num {
+  width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.68rem; font-weight: 700; font-family: var(--font-head);
+  background: var(--python-dim); color: var(--python);
+}
+
+.sidebar-progress {
+  margin: 1rem 1.5rem 0;
+  background: rgba(255,255,255,0.05); border-radius: 100px; height: 4px; overflow: hidden;
+}
+.sidebar-progress-bar {
+  height: 100%; background: linear-gradient(90deg, var(--python), var(--green));
+  border-radius: 100px; transition: width 0.4s ease; width: 0%;
+}
+.progress-label { font-size: 0.72rem; color: var(--muted); padding: 0.4rem 1.5rem 0; }
+
+/* ── MAIN ── */
+.main { margin-left: 285px; flex: 1; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(10,10,20,0.92); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2.5rem; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-track { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--python); }
+.topbar-nav { display: flex; gap: 0.5rem; }
+.topbar-btn {
+  padding: 0.35rem 0.9rem; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font-size: 0.8rem; cursor: pointer;
+  transition: all 0.2s; font-family: var(--font-body);
+}
+.topbar-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.topbar-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+/* ── CHAPTER PAGE ── */
+.chapter-page { display: none; padding: 3rem 2.5rem 5rem; max-width: 880px; }
+.chapter-page.active { display: block; animation: fadeUp 0.32s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+/* Hero */
+.ch-hero {
+  padding: 2.25rem 2rem; border-radius: var(--radius); margin-bottom: 2.5rem;
+  background: linear-gradient(135deg, rgba(255,217,61,0.12), rgba(255,217,61,0.03));
+  border: 1px solid rgba(255,217,61,0.22); position: relative; overflow: hidden;
+}
+.ch-hero-glow {
+  position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  filter: blur(65px); opacity: 0.22; background: var(--python);
+}
+.ch-track-tag {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;
+  padding: 0.25rem 0.65rem; border-radius: 6px; display: inline-block; margin-bottom: 0.75rem;
+  background: var(--python-dim); color: var(--python);
+}
+.ch-title { font-family: var(--font-head); font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.1; }
+.ch-subtitle { color: var(--muted); font-size: 0.95rem; }
+.ch-meta { display: flex; gap: 1.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
+.ch-meta-item { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+
+/* Content sections */
+.content-section { margin-bottom: 2.5rem; }
+.content-section h2 {
+  font-family: var(--font-head); font-size: 1.35rem; font-weight: 700;
+  margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem;
+}
+.content-section h2::before {
+  content: ''; display: block; width: 3px; height: 1.2em; border-radius: 3px; background: var(--python);
+}
+.content-section h3 {
+  font-family: var(--font-head); font-size: 1.05rem; font-weight: 700;
+  margin: 1.6rem 0 0.6rem;
+}
+.content-section p { color: #C8C7E0; margin-bottom: 0.9rem; font-size: 0.95rem; }
+.content-section ul, .content-section ol { padding-left: 1.4rem; margin-bottom: 0.9rem; }
+.content-section li { color: #C8C7E0; font-size: 0.95rem; margin-bottom: 0.4rem; }
+
+/* Callouts */
+.callout {
+  border-radius: 10px; padding: 1.1rem 1.25rem;
+  margin: 1.25rem 0; display: flex; gap: 0.75rem; font-size: 0.9rem;
+}
+.callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+.callout.info { background: rgba(75,200,232,0.08); border: 1px solid rgba(75,200,232,0.2); }
+.callout.info .callout-text { color: #a8e4f8; }
+.callout.tip { background: rgba(0,229,160,0.07); border: 1px solid rgba(0,229,160,0.2); }
+.callout.tip .callout-text { color: #a0f0d0; }
+.callout.warning { background: rgba(255,217,61,0.07); border: 1px solid rgba(255,217,61,0.2); }
+.callout.warning .callout-text { color: #f0e090; }
+.callout.output { background: rgba(255,107,157,0.07); border: 1px solid rgba(255,107,157,0.2); }
+.callout.output .callout-text { color: #f8b0cc; }
+.callout.analogy { background: rgba(155,100,255,0.08); border: 1px solid rgba(155,100,255,0.2); }
+.callout.analogy .callout-text { color: #d0b8ff; }
+
+/* Code blocks */
+.code-block {
+  background: #0C0C1A; border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 1.15rem 1.25rem;
+  margin: 1rem 0; overflow-x: auto;
+  font-family: var(--font-code); font-size: 0.82rem; line-height: 1.8;
+  color: #d4d4f0;
+}
+.code-block .kw { color: #FF79C6; }
+.code-block .str { color: #FFD93D; }
+.code-block .cm { color: #5A6080; font-style: italic; }
+.code-block .fn { color: #50FA7B; }
+.code-block .num { color: #BD93F9; }
+.code-block .cls { color: #8BE9FD; }
+.code-block .op { color: #FF6B9D; }
+.code-label {
+  font-family: var(--font-head); font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.3rem; font-weight: 700;
+}
+
+/* Output block */
+.output-block {
+  background: #080812; border: 1px solid rgba(0,229,160,0.15);
+  border-radius: 10px; padding: 1rem 1.25rem; margin: -0.5rem 0 1rem;
+  font-family: var(--font-code); font-size: 0.82rem; color: var(--green); line-height: 1.7;
+}
+.output-block::before { content: '▶ Output'; display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.5rem; }
+
+/* Tables */
+.comp-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.875rem; }
+.comp-table th {
+  background: rgba(255,255,255,0.05); padding: 0.65rem 1rem; text-align: left;
+  font-family: var(--font-head); font-weight: 700; font-size: 0.8rem;
+  border-bottom: 1px solid var(--border); letter-spacing: 0.03em;
+}
+.comp-table td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); color: #C8C7E0; vertical-align: top; }
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* Concept grid */
+.concept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 1rem; margin: 1.25rem 0; }
+.concept-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.1rem;
+}
+.concept-card h4 { font-family: var(--font-head); font-size: 0.9rem; font-weight: 700; margin-bottom: 0.35rem; }
+.concept-card p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.badge {
+  display: inline-block; font-size: 0.65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  padding: 0.15rem 0.5rem; border-radius: 5px; margin-bottom: 0.5rem;
+}
+.py-badge { background: var(--python-dim); color: var(--python); }
+.green-badge { background: rgba(0,229,160,0.12); color: var(--green); }
+.blue-badge { background: rgba(75,200,232,0.12); color: var(--python2); }
+.pink-badge { background: rgba(255,107,157,0.12); color: var(--pink); }
+
+/* Diagram */
+.diagram {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+  text-align: center; font-family: var(--font-code);
+  font-size: 0.82rem; color: var(--muted); line-height: 2;
+}
+.diagram .d-py { color: var(--python); font-weight: 600; }
+.diagram .d-green { color: var(--green); font-weight: 600; }
+.diagram .d-blue { color: var(--python2); font-weight: 600; }
+.diagram .d-pink { color: var(--pink); font-weight: 600; }
+.diagram .d-title { font-family: var(--font-head); font-size: 0.72rem; color: var(--muted); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Summary */
+.summary-box {
+  background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-top: 2rem;
+}
+.summary-box h3 { font-family: var(--font-head); font-size: 0.9rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.summary-box ul { padding-left: 0; list-style: none; }
+.summary-box li { font-size: 0.875rem; color: #C8C7E0; padding: 0.3rem 0; display: flex; gap: 0.6rem; }
+.summary-box li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+/* Project card */
+.project-card {
+  background: linear-gradient(135deg, rgba(255,217,61,0.08), rgba(0,229,160,0.05));
+  border: 1px solid rgba(255,217,61,0.2); border-radius: 12px; padding: 1.5rem; margin: 1.25rem 0;
+}
+.project-card h4 { font-family: var(--font-head); font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--python); }
+.project-card p { font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem; }
+.project-steps { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.75rem; }
+.project-step {
+  display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.875rem; color: #C8C7E0;
+}
+.project-step-num {
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  background: var(--python-dim); color: var(--python);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700; font-family: var(--font-head);
+}
+
+/* Quiz */
+.ch-quiz { margin-top: 2.5rem; }
+.ch-quiz-title {
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 800;
+  margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem;
+}
+.score-bar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; font-size: 0.875rem;
+}
+.score-count { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--python); }
+.score-label { color: var(--muted); font-size: 0.8rem; }
+.quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+.quiz-q { font-weight: 500; margin-bottom: 1rem; font-size: 0.95rem; line-height: 1.6; }
+.quiz-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+.quiz-opt {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.65rem 1rem; border-radius: 9px; border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.18s; font-size: 0.875rem;
+}
+.quiz-opt:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.14); }
+.quiz-opt.correct { background: rgba(0,229,160,0.1); border-color: rgba(0,229,160,0.35); color: var(--green); }
+.quiz-opt.wrong { background: rgba(255,80,80,0.09); border-color: rgba(255,80,80,0.3); color: #FF7070; }
+.quiz-opt.disabled { pointer-events: none; }
+.opt-ltr {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; font-family: var(--font-head); flex-shrink: 0;
+}
+.quiz-feedback { margin-top: 0.6rem; padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.83rem; display: none; }
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(0,229,160,0.08); color: var(--green); }
+.quiz-feedback.no { background: rgba(255,80,80,0.07); color: #FF7070; }
+
+/* Mobile */
+.menu-toggle {
+  display: none; position: fixed; top: 0.75rem; left: 1rem; z-index: 100;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.45rem 0.7rem; cursor: pointer; font-size: 1.1rem;
+}
+@media (max-width: 768px) {
+  .menu-toggle { display: block; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .chapter-page { padding: 2rem 1.25rem 4rem; }
+  .topbar { padding: 0 1.25rem 0 3.5rem; }
+  .ch-title { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="shell">
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <span class="sidebar-logo">🐍 Python for AI</span>
+  <div class="sidebar-sub">Track 3 · Months 5–6 · CloudAI Academy</div>
+
+  <div class="progress-label" id="progress-label">Progress: 0 / 6 chapters</div>
+  <div class="sidebar-progress"><div class="sidebar-progress-bar" id="prog-bar"></div></div>
+
+  <div class="track-label-sb">🐍 Python for AI</div>
+  <div class="sb-item active" onclick="showChapter('p1')"><div class="sb-item-num">01</div>Python Basics</div>
+  <div class="sb-item" onclick="showChapter('p2')"><div class="sb-item-num">02</div>Data Structures in Python</div>
+  <div class="sb-item" onclick="showChapter('p3')"><div class="sb-item-num">03</div>NumPy for AI</div>
+  <div class="sb-item" onclick="showChapter('p4')"><div class="sb-item-num">04</div>Pandas for Data Analysis</div>
+  <div class="sb-item" onclick="showChapter('p5')"><div class="sb-item-num">05</div>Data Visualization</div>
+  <div class="sb-item" onclick="showChapter('p6')"><div class="sb-item-num">06</div>ML with Scikit-Learn</div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+<!-- ══════════════════════════════════
+     PYTHON CH 1 — Python Basics
+══════════════════════════════════ -->
+<div class="chapter-page active" id="ch-p1">
+  <div class="topbar">
+    <span class="topbar-track">🐍 Python for AI — Chapter 1</span>
+    <div class="topbar-nav">
+      <button class="topbar-btn" disabled>← Prev</button>
+      <button class="topbar-btn" onclick="showChapter('p2')">Next →</button>
+    </div>
+  </div>
+
+  <div class="ch-hero">
+    <div class="ch-hero-glow"></div>
+    <div class="ch-track-tag">Python for AI · Chapter 01</div>
+    <div class="ch-title">Python Basics</div>
+    <div class="ch-subtitle">Build a strong foundation — variables, data types, operators, control flow, functions, and modules.</div>
+    <div class="ch-meta">
+      <div class="ch-meta-item">⏱ 60 min read</div>
+      <div class="ch-meta-item">📊 Beginner</div>
+      <div class="ch-meta-item">🧪 3 Quiz Questions</div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Why Python for AI?</h2>
+    <p>Python is the dominant language for AI and data science — and for good reason. It has a clean, readable syntax that feels almost like writing English. Its massive ecosystem of libraries (NumPy, Pandas, TensorFlow, PyTorch, Scikit-Learn) makes it the go-to choice for researchers and engineers worldwide.</p>
+    <div class="concept-grid">
+      <div class="concept-card"><span class="badge py-badge">Readable</span><h4>Clean Syntax</h4><p>Code reads like plain English. Fast to write, easy to debug.</p></div>
+      <div class="concept-card"><span class="badge py-badge">Libraries</span><h4>Rich Ecosystem</h4><p>NumPy, Pandas, TensorFlow, PyTorch, Scikit-Learn — all Python.</p></div>
+      <div class="concept-card"><span class="badge py-badge">Community</span><h4>Huge Support</h4><p>Millions of tutorials, Stack Overflow answers, GitHub repos.</p></div>
+      <div class="concept-card"><span class="badge py-badge">Versatile</span><h4>Multi-Domain</h4><p>Web, automation, data science, AI, scripting — one language.</p></div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Variables & Data Types</h2>
+    <p>A variable stores a value in memory. Python is dynamically typed — you don't declare the type; Python figures it out automatically.</p>
+    <div class="code-label">Python · Variables & Types</div>
+    <div class="code-block"><span class="cm"># Integer</span>
+age = <span class="num">17</span>
+chapters = <span class="num">6</span>
+
+<span class="cm"># Float (decimal number)</span>
+gpa = <span class="num">3.85</span>
+pi = <span class="num">3.14159</span>
+
+<span class="cm"># String (text)</span>
+name = <span class="str">"CloudAI Academy"</span>
+track = <span class="str">'Python for AI'</span>
+
+<span class="cm"># Boolean</span>
+is_enrolled = <span class="num">True</span>
+has_completed = <span class="num">False</span>
+
+<span class="cm"># Check type</span>
+<span class="fn">print</span>(<span class="fn">type</span>(age))     <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(gpa))     <span class="cm"># &lt;class 'float'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(name))    <span class="cm"># &lt;class 'str'&gt;</span></div>
+
+    <h3>Type Conversion</h3>
+    <div class="code-block"><span class="cm"># Convert between types</span>
+x = <span class="str">"42"</span>
+y = <span class="fn">int</span>(x)        <span class="cm"># string → integer: 42</span>
+z = <span class="fn">float</span>(x)      <span class="cm"># string → float:   42.0</span>
+s = <span class="fn">str</span>(<span class="num">100</span>)      <span class="cm"># int → string:     "100"</span>
+
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="num">3.9</span>))     <span class="cm"># 3  (truncates, doesn't round)</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Operators</h2>
+    <h3>Arithmetic Operators</h3>
+    <div class="code-block">a, b = <span class="num">10</span>, <span class="num">3</span>
+<span class="fn">print</span>(a + b)   <span class="cm"># 13   Addition</span>
+<span class="fn">print</span>(a - b)   <span class="cm"># 7    Subtraction</span>
+<span class="fn">print</span>(a * b)   <span class="cm"># 30   Multiplication</span>
+<span class="fn">print</span>(a / b)   <span class="cm"># 3.33 Division (always float)</span>
+<span class="fn">print</span>(a // b)  <span class="cm"># 3    Floor Division (integer result)</span>
+<span class="fn">print</span>(a % b)   <span class="cm"># 1    Modulus (remainder)</span>
+<span class="fn">print</span>(a ** b)  <span class="cm"># 1000 Exponent (10³)</span></div>
+
+    <h3>Comparison & Logical Operators</h3>
+    <div class="code-block"><span class="cm"># Comparison → returns True or False</span>
+<span class="fn">print</span>(<span class="num">5</span> > <span class="num">3</span>)       <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="num">5</span> == <span class="num">5</span>)     <span class="cm"># True  (== is equality, not assignment)</span>
+<span class="fn">print</span>(<span class="num">5</span> != <span class="num">3</span>)     <span class="cm"># True</span>
+
+<span class="cm"># Logical</span>
+<span class="fn">print</span>(<span class="num">True</span> <span class="kw">and</span> <span class="num">False</span>)  <span class="cm"># False</span>
+<span class="fn">print</span>(<span class="num">True</span> <span class="kw">or</span> <span class="num">False</span>)   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="kw">not</span> <span class="num">True</span>)        <span class="cm"># False</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Conditional Statements</h2>
+    <div class="code-block">score = <span class="num">82</span>
+
+<span class="kw">if</span> score >= <span class="num">90</span>:
+    <span class="fn">print</span>(<span class="str">"Grade: A"</span>)
+<span class="kw">elif</span> score >= <span class="num">80</span>:
+    <span class="fn">print</span>(<span class="str">"Grade: B"</span>)
+<span class="kw">elif</span> score >= <span class="num">70</span>:
+    <span class="fn">print</span>(<span class="str">"Grade: C"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Grade: F"</span>)</div>
+    <div class="output-block">Grade: B</div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-text"><strong>Indentation is everything in Python!</strong> Python uses 4 spaces (or 1 tab) to define code blocks. Unlike Java/C++, there are no curly braces {}. A wrong indent = IndentationError.</div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Loops</h2>
+    <h3>for Loop — Iterate Over a Sequence</h3>
+    <div class="code-block"><span class="cm"># Loop over a range</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="fn">print</span>(i, end=<span class="str">" "</span>)
+<span class="cm"># Output: 0 1 2 3 4</span>
+
+<span class="cm"># Loop over a list</span>
+fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(<span class="str">f"I like {fruit}"</span>)</div>
+
+    <h3>while Loop — Loop Until Condition is False</h3>
+    <div class="code-block">count = <span class="num">0</span>
+<span class="kw">while</span> count < <span class="num">5</span>:
+    <span class="fn">print</span>(<span class="str">f"Count: {count}"</span>)
+    count += <span class="num">1</span>   <span class="cm"># count = count + 1</span>
+
+<span class="cm"># break and continue</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    <span class="kw">if</span> i == <span class="num">3</span>: <span class="kw">continue</span>   <span class="cm"># skip 3</span>
+    <span class="kw">if</span> i == <span class="num">6</span>: <span class="kw">break</span>      <span class="cm"># stop at 6</span>
+    <span class="fn">print</span>(i, end=<span class="str">" "</span>)     <span class="cm"># 0 1 2 4 5</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Functions</h2>
+    <p>Functions are reusable blocks of code. Define once, call many times. They promote the DRY principle — Don't Repeat Yourself.</p>
+    <div class="code-block"><span class="cm"># Define a function</span>
+<span class="kw">def</span> <span class="fn">greet</span>(name, greeting=<span class="str">"Hello"</span>):
+    <span class="str">"""Return a greeting message."""</span>   <span class="cm"># docstring</span>
+    <span class="kw">return</span> <span class="str">f"{greeting}, {name}!"</span>
+
+<span class="cm"># Call the function</span>
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="str">"Arjun"</span>))              <span class="cm"># Hello, Arjun!</span>
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="str">"Priya"</span>, <span class="str">"Namaste"</span>))  <span class="cm"># Namaste, Priya!</span>
+
+<span class="cm"># Lambda (anonymous) function</span>
+square = <span class="kw">lambda</span> x: x ** <span class="num">2</span>
+<span class="fn">print</span>(<span class="fn">square</span>(<span class="num">5</span>))   <span class="cm"># 25</span>
+
+<span class="cm"># *args — variable number of arguments</span>
+<span class="kw">def</span> <span class="fn">add_all</span>(*numbers):
+    <span class="kw">return</span> <span class="fn">sum</span>(numbers)
+
+<span class="fn">print</span>(<span class="fn">add_all</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>))   <span class="cm"># 10</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Modules & Packages</h2>
+    <p>A module is a Python file containing functions and variables you can import. Packages are collections of modules.</p>
+    <div class="code-block"><span class="cm"># Import standard library modules</span>
+<span class="kw">import</span> math
+<span class="fn">print</span>(math.sqrt(<span class="num">144</span>))     <span class="cm"># 12.0</span>
+<span class="fn">print</span>(math.pi)             <span class="cm"># 3.14159...</span>
+
+<span class="kw">import</span> random
+<span class="fn">print</span>(random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">100</span>))   <span class="cm"># random int between 1-100</span>
+
+<span class="cm"># Import specific items</span>
+<span class="kw">from</span> math <span class="kw">import</span> sqrt, ceil
+<span class="fn">print</span>(<span class="fn">sqrt</span>(<span class="num">49</span>))   <span class="cm"># 7.0</span>
+
+<span class="cm"># Install third-party packages</span>
+<span class="cm"># pip install numpy pandas matplotlib scikit-learn</span>
+
+<span class="cm"># Import with alias (standard convention)</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt</div>
+  </div>
+
+  <div class="summary-box">
+    <h3>Chapter Summary</h3>
+    <ul>
+      <li>Python is the #1 language for AI — readable syntax, massive ecosystem</li>
+      <li>Core types: int, float, str, bool. Use type() to check, int()/float()/str() to convert</li>
+      <li>Arithmetic: +, -, *, /, //, %, ** | Comparison: ==, !=, >, < | Logical: and, or, not</li>
+      <li>Indentation (4 spaces) defines code blocks — mandatory in Python</li>
+      <li>for loops iterate over sequences; while loops run until a condition is False</li>
+      <li>Functions use def, can have default parameters, return values, and *args</li>
+      <li>import modules from standard library; install third-party with pip</li>
+    </ul>
+  </div>
+  <div class="ch-quiz">
+    <div class="ch-quiz-title">🧪 Chapter Quiz</div>
+    <div class="score-bar"><div><div class="score-count" id="sc-p1">0 / 3</div><div class="score-label">Questions answered correctly</div></div><span style="color:var(--muted);font-size:0.8rem">Click an option to answer</span></div>
+    <div id="quiz-p1"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PYTHON CH 2 — Data Structures
+══════════════════════════════════ -->
+<div class="chapter-page" id="ch-p2">
+  <div class="topbar"><span class="topbar-track">🐍 Python for AI — Chapter 2</span><div class="topbar-nav"><button class="topbar-btn" onclick="showChapter('p1')">← Prev</button><button class="topbar-btn" onclick="showChapter('p3')">Next →</button></div></div>
+  <div class="ch-hero"><div class="ch-hero-glow"></div><div class="ch-track-tag">Python for AI · Chapter 02</div><div class="ch-title">Data Structures in Python</div><div class="ch-subtitle">Master Lists, Tuples, Dictionaries, and Sets — the building blocks of every Python program and AI pipeline.</div><div class="ch-meta"><div class="ch-meta-item">⏱ 55 min read</div><div class="ch-meta-item">📊 Beginner</div><div class="ch-meta-item">🧪 3 Quiz Questions</div></div></div>
+
+  <div class="content-section">
+    <h2>Lists — Ordered & Mutable</h2>
+    <p>Lists are ordered collections that can hold any data type and can be changed after creation (mutable). They are your most-used Python data structure.</p>
+    <div class="code-block"><span class="cm"># Create a list</span>
+scores = [<span class="num">85</span>, <span class="num">92</span>, <span class="num">78</span>, <span class="num">95</span>, <span class="num">88</span>]
+names  = [<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span>]
+mixed  = [<span class="num">1</span>, <span class="str">"hello"</span>, <span class="num">3.14</span>, <span class="num">True</span>]   <span class="cm"># any types</span>
+
+<span class="cm"># Indexing (starts at 0)</span>
+<span class="fn">print</span>(scores[<span class="num">0</span>])    <span class="cm"># 85  (first element)</span>
+<span class="fn">print</span>(scores[-<span class="num">1</span>])   <span class="cm"># 88  (last element)</span>
+
+<span class="cm"># Slicing [start:stop:step]</span>
+<span class="fn">print</span>(scores[<span class="num">1</span>:<span class="num">4</span>])  <span class="cm"># [92, 78, 95]</span>
+<span class="fn">print</span>(scores[::<span class="num">-1</span>]) <span class="cm"># [88, 95, 78, 92, 85] (reversed)</span>
+
+<span class="cm"># Common list methods</span>
+scores.<span class="fn">append</span>(<span class="num">100</span>)        <span class="cm"># add to end</span>
+scores.<span class="fn">insert</span>(<span class="num">0</span>, <span class="num">70</span>)     <span class="cm"># insert at index 0</span>
+scores.<span class="fn">remove</span>(<span class="num">78</span>)        <span class="cm"># remove first occurrence of 78</span>
+scores.<span class="fn">sort</span>()             <span class="cm"># sort ascending in-place</span>
+scores.<span class="fn">reverse</span>()          <span class="cm"># reverse in-place</span>
+<span class="fn">print</span>(<span class="fn">len</span>(scores))        <span class="cm"># number of elements</span>
+<span class="fn">print</span>(<span class="fn">max</span>(scores))        <span class="cm"># highest value</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(scores))        <span class="cm"># total</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Tuples — Ordered & Immutable</h2>
+    <p>Tuples are like lists but cannot be changed after creation (immutable). Use them for data that should not be modified — coordinates, RGB colors, database records.</p>
+    <div class="code-block"><span class="cm"># Create a tuple with ()</span>
+coordinates = (<span class="num">22.5726</span>, <span class="num">88.3639</span>)   <span class="cm"># Kolkata lat/lon</span>
+rgb_red = (<span class="num">255</span>, <span class="num">0</span>, <span class="num">0</span>)
+
+<span class="cm"># Access like a list</span>
+<span class="fn">print</span>(coordinates[<span class="num">0</span>])   <span class="cm"># 22.5726</span>
+
+<span class="cm"># Tuple unpacking (very useful!)</span>
+lat, lon = coordinates
+<span class="fn">print</span>(<span class="str">f"Lat: {lat}, Lon: {lon}"</span>)
+
+<span class="cm"># Functions returning multiple values use tuples</span>
+<span class="kw">def</span> <span class="fn">min_max</span>(lst):
+    <span class="kw">return</span> <span class="fn">min</span>(lst), <span class="fn">max</span>(lst)
+
+low, high = <span class="fn">min_max</span>([<span class="num">3</span>, <span class="num">1</span>, <span class="num">7</span>, <span class="num">2</span>])
+<span class="fn">print</span>(low, high)   <span class="cm"># 1 7</span>
+
+<span class="cm"># This WILL raise an error (immutable!)</span>
+<span class="cm"># rgb_red[0] = 128   → TypeError</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Dictionaries — Key-Value Pairs</h2>
+    <p>Dictionaries store data as key:value pairs. Perfect for structured data — like a JSON object or a database record. Keys must be unique and immutable (strings, integers).</p>
+    <div class="code-block"><span class="cm"># Create a dictionary</span>
+student = {
+    <span class="str">"name"</span>: <span class="str">"Priya Sharma"</span>,
+    <span class="str">"age"</span>: <span class="num">17</span>,
+    <span class="str">"grade"</span>: <span class="num">12</span>,
+    <span class="str">"subjects"</span>: [<span class="str">"Cloud"</span>, <span class="str">"AI"</span>, <span class="str">"Python"</span>]
+}
+
+<span class="cm"># Access values</span>
+<span class="fn">print</span>(student[<span class="str">"name"</span>])           <span class="cm"># Priya Sharma</span>
+<span class="fn">print</span>(student.<span class="fn">get</span>(<span class="str">"age"</span>))       <span class="cm"># 17 (safe: no KeyError)</span>
+<span class="fn">print</span>(student.<span class="fn">get</span>(<span class="str">"gpa"</span>, <span class="str">"N/A"</span>)) <span class="cm"># N/A (default if missing)</span>
+
+<span class="cm"># Add / Update</span>
+student[<span class="str">"gpa"</span>] = <span class="num">3.9</span>        <span class="cm"># add new key</span>
+student[<span class="str">"age"</span>] = <span class="num">18</span>         <span class="cm"># update existing</span>
+
+<span class="cm"># Iterate</span>
+<span class="kw">for</span> key, value <span class="kw">in</span> student.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="str">f"{key}: {value}"</span>)
+
+<span class="cm"># Useful dict methods</span>
+<span class="fn">print</span>(student.<span class="fn">keys</span>())     <span class="cm"># all keys</span>
+<span class="fn">print</span>(student.<span class="fn">values</span>())   <span class="cm"># all values</span>
+<span class="fn">print</span>(<span class="str">"name"</span> <span class="kw">in</span> student)   <span class="cm"># True</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Sets — Unique Unordered Collection</h2>
+    <p>Sets store unique elements with no duplicates and no guaranteed order. Perfect for removing duplicates and fast membership testing.</p>
+    <div class="code-block"><span class="cm"># Create a set</span>
+tags = {<span class="str">"python"</span>, <span class="str">"ai"</span>, <span class="str">"cloud"</span>, <span class="str">"python"</span>}
+<span class="fn">print</span>(tags)   <span class="cm"># {'python', 'ai', 'cloud'}  (duplicate removed!)</span>
+
+<span class="cm"># Set operations — great for ML data preprocessing</span>
+a = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>}
+b = {<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}
+
+<span class="fn">print</span>(a | b)   <span class="cm"># Union:        {1,2,3,4,5,6}</span>
+<span class="fn">print</span>(a &amp; b)   <span class="cm"># Intersection: {3,4}</span>
+<span class="fn">print</span>(a - b)   <span class="cm"># Difference:   {1,2}</span>
+<span class="fn">print</span>(a ^ b)   <span class="cm"># Symmetric diff: {1,2,5,6}</span>
+
+<span class="cm"># Remove duplicates from a list</span>
+data = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">3</span>, <span class="num">3</span>, <span class="num">4</span>]
+unique = <span class="fn">list</span>(<span class="fn">set</span>(data))
+<span class="fn">print</span>(unique)   <span class="cm"># [1, 2, 3, 4]</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>List Comprehensions</h2>
+    <p>A Pythonic, concise way to create new lists from existing ones. Replaces many for-loop patterns in one readable line — heavily used in AI data preprocessing.</p>
+    <div class="code-block"><span class="cm"># Traditional way</span>
+squares = []
+<span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):
+    squares.<span class="fn">append</span>(x**<span class="num">2</span>)
+
+<span class="cm"># List comprehension (same result, one line)</span>
+squares = [x**<span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>)]
+<span class="fn">print</span>(squares)   <span class="cm"># [0, 1, 4, 9, 16, 25]</span>
+
+<span class="cm"># With condition (filter)</span>
+evens = [x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">20</span>) <span class="kw">if</span> x % <span class="num">2</span> == <span class="num">0</span>]
+<span class="cm"># [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]</span>
+
+<span class="cm"># Normalize a dataset (common ML preprocessing)</span>
+raw_scores = [<span class="num">45</span>, <span class="num">78</span>, <span class="num">92</span>, <span class="num">33</span>, <span class="num">65</span>]
+max_score = <span class="fn">max</span>(raw_scores)
+normalized = [s / max_score <span class="kw">for</span> s <span class="kw">in</span> raw_scores]
+<span class="fn">print</span>(normalized)   <span class="cm"># [0.489, 0.847, 1.0, 0.358, 0.706]</span></div>
+
+    <div class="callout tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-text"><strong>AI Use Case:</strong> List comprehensions are everywhere in data preprocessing — normalizing values, filtering samples, extracting features, and transforming labels. Master this pattern early!</div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Choosing the Right Data Structure</h2>
+    <table class="comp-table">
+      <tr><th>Structure</th><th>Ordered?</th><th>Mutable?</th><th>Duplicates?</th><th>Best For</th></tr>
+      <tr><td>List []</td><td>✅ Yes</td><td>✅ Yes</td><td>✅ Yes</td><td>Sequences, datasets, feature vectors</td></tr>
+      <tr><td>Tuple ()</td><td>✅ Yes</td><td>❌ No</td><td>✅ Yes</td><td>Fixed data, function returns, coordinates</td></tr>
+      <tr><td>Dict {}</td><td>✅ (3.7+)</td><td>✅ Yes</td><td>Keys: No</td><td>Structured data, lookups, JSON-like</td></tr>
+      <tr><td>Set {}</td><td>❌ No</td><td>✅ Yes</td><td>❌ No</td><td>Unique items, membership tests, set math</td></tr>
+    </table>
+  </div>
+
+  <div class="summary-box"><h3>Chapter Summary</h3><ul><li>List: ordered, mutable, allows duplicates. Core operations: append, insert, remove, sort, slice</li><li>Tuple: ordered, immutable. Use for fixed data; tuple unpacking is powerful</li><li>Dictionary: key-value pairs, use .get() for safe access, .items() to iterate</li><li>Set: unique elements, unordered. Great for deduplication and set operations</li><li>List comprehensions replace for-loops with clean one-liners — essential in AI code</li></ul></div>
+  <div class="ch-quiz"><div class="ch-quiz-title">🧪 Chapter Quiz</div><div class="score-bar"><div><div class="score-count" id="sc-p2">0 / 3</div><div class="score-label">Questions answered correctly</div></div></div><div id="quiz-p2"></div></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PYTHON CH 3 — NumPy
+══════════════════════════════════ -->
+<div class="chapter-page" id="ch-p3">
+  <div class="topbar"><span class="topbar-track">🐍 Python for AI — Chapter 3</span><div class="topbar-nav"><button class="topbar-btn" onclick="showChapter('p2')">← Prev</button><button class="topbar-btn" onclick="showChapter('p4')">Next →</button></div></div>
+  <div class="ch-hero"><div class="ch-hero-glow"></div><div class="ch-track-tag">Python for AI · Chapter 03</div><div class="ch-title">NumPy for AI</div><div class="ch-subtitle">The backbone of scientific computing in Python — arrays, vectorized operations, and linear algebra essential for AI.</div><div class="ch-meta"><div class="ch-meta-item">⏱ 60 min read</div><div class="ch-meta-item">📊 Intermediate</div><div class="ch-meta-item">🧪 3 Quiz Questions</div></div></div>
+
+  <div class="content-section">
+    <h2>What is NumPy?</h2>
+    <p>NumPy (Numerical Python) is the foundational library for scientific computing. It provides the ndarray — an n-dimensional array — and hundreds of mathematical functions to operate on them. Nearly every AI library (TensorFlow, PyTorch, Scikit-Learn) is built on top of NumPy arrays.</p>
+    <div class="callout analogy"><div class="callout-icon">⚡</div><div class="callout-text"><strong>Why NumPy over plain Python lists?</strong> NumPy operations run in compiled C code under the hood — up to 100× faster than Python loops. A neural network with millions of parameters CANNOT use plain Python lists — it needs NumPy arrays or tensor equivalents.</div></div>
+
+    <div class="code-block"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Python list vs NumPy array — speed difference</span>
+py_list = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1000000</span>))
+np_arr  = np.<span class="fn">arange</span>(<span class="num">1000000</span>)
+
+<span class="cm"># NumPy is 50-100x faster for numerical operations</span>
+result = np_arr * <span class="num">2</span>   <span class="cm"># vectorized — NO loop needed!</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Creating NumPy Arrays</h2>
+    <div class="code-block"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># From a Python list</span>
+a = np.<span class="fn">array</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>])
+<span class="fn">print</span>(a)         <span class="cm"># [1 2 3 4 5]</span>
+<span class="fn">print</span>(a.dtype)   <span class="cm"># int64</span>
+<span class="fn">print</span>(a.shape)   <span class="cm"># (5,) — 1D with 5 elements</span>
+
+<span class="cm"># 2D array (matrix)</span>
+matrix = np.<span class="fn">array</span>([[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>],
+                    [<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>],
+                    [<span class="num">7</span>,<span class="num">8</span>,<span class="num">9</span>]])
+<span class="fn">print</span>(matrix.shape)   <span class="cm"># (3, 3) — 3 rows × 3 cols</span>
+
+<span class="cm"># Special arrays</span>
+np.<span class="fn">zeros</span>((<span class="num">3</span>, <span class="num">4</span>))    <span class="cm"># 3×4 matrix of 0s</span>
+np.<span class="fn">ones</span>((<span class="num">2</span>, <span class="num">5</span>))     <span class="cm"># 2×5 matrix of 1s</span>
+np.<span class="fn">eye</span>(<span class="num">4</span>)           <span class="cm"># 4×4 identity matrix</span>
+np.<span class="fn">arange</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">2</span>) <span class="cm"># [0 2 4 6 8]</span>
+np.<span class="fn">linspace</span>(<span class="num">0</span>, <span class="num">1</span>, <span class="num">5</span>)<span class="cm"># [0. 0.25 0.5 0.75 1.]</span>
+np.random.<span class="fn">rand</span>(<span class="num">3</span>, <span class="num">3</span>)<span class="cm"># 3×3 random floats [0,1)</span>
+np.random.<span class="fn">randn</span>(<span class="num">3</span>,<span class="num">3</span>)<span class="cm"># 3×3 standard normal dist</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Array Operations & Broadcasting</h2>
+    <div class="code-block"><span class="cm"># Element-wise operations (no loops needed!)</span>
+a = np.<span class="fn">array</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>])
+b = np.<span class="fn">array</span>([<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>])
+
+<span class="fn">print</span>(a + b)     <span class="cm"># [11 22 33 44]</span>
+<span class="fn">print</span>(a * b)     <span class="cm"># [10 40 90 160]</span>
+<span class="fn">print</span>(a ** <span class="num">2</span>)    <span class="cm"># [1 4 9 16]</span>
+<span class="fn">print</span>(np.<span class="fn">sqrt</span>(a))<span class="cm"># [1. 1.41 1.73 2.]</span>
+
+<span class="cm"># Broadcasting — apply scalar to all elements</span>
+<span class="fn">print</span>(a * <span class="num">3</span>)    <span class="cm"># [3 6 9 12]  (no loop!)</span>
+<span class="fn">print</span>(a + <span class="num">100</span>)  <span class="cm"># [101 102 103 104]</span>
+
+<span class="cm"># Statistical operations</span>
+data = np.<span class="fn">array</span>([<span class="num">2</span>, <span class="num">4</span>, <span class="num">4</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">5</span>, <span class="num">7</span>, <span class="num">9</span>])
+<span class="fn">print</span>(np.<span class="fn">mean</span>(data))    <span class="cm"># 5.0</span>
+<span class="fn">print</span>(np.<span class="fn">std</span>(data))     <span class="cm"># 2.0  (standard deviation)</span>
+<span class="fn">print</span>(np.<span class="fn">median</span>(data))  <span class="cm"># 4.5</span>
+<span class="fn">print</span>(np.<span class="fn">sum</span>(data))     <span class="cm"># 40</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Indexing, Slicing & Reshaping</h2>
+    <div class="code-block">m = np.<span class="fn">array</span>([[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>],
+               [<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>],
+               [<span class="num">7</span>,<span class="num">8</span>,<span class="num">9</span>]])
+
+<span class="cm"># Access single element: [row, col]</span>
+<span class="fn">print</span>(m[<span class="num">1</span>, <span class="num">2</span>])      <span class="cm"># 6  (row 1, col 2)</span>
+
+<span class="cm"># Slice rows and columns</span>
+<span class="fn">print</span>(m[<span class="num">0</span>, :])      <span class="cm"># [1 2 3]  (first row)</span>
+<span class="fn">print</span>(m[:, <span class="num">1</span>])      <span class="cm"># [2 5 8]  (second column)</span>
+<span class="fn">print</span>(m[<span class="num">0</span>:<span class="num">2</span>, <span class="num">0</span>:<span class="num">2</span>])  <span class="cm"># top-left 2×2 submatrix</span>
+
+<span class="cm"># Boolean indexing (super useful in ML!)</span>
+data = np.<span class="fn">array</span>([<span class="num">10</span>, <span class="num">25</span>, <span class="num">5</span>, <span class="num">40</span>, <span class="num">15</span>])
+<span class="fn">print</span>(data[data > <span class="num">15</span>])   <span class="cm"># [25 40]</span>
+
+<span class="cm"># Reshape — change array dimensions</span>
+flat = np.<span class="fn">arange</span>(<span class="num">12</span>)            <span class="cm"># [0,1,...,11]</span>
+grid = flat.<span class="fn">reshape</span>(<span class="num">3</span>, <span class="num">4</span>)       <span class="cm"># 3 rows × 4 cols</span>
+flat_again = grid.<span class="fn">flatten</span>()     <span class="cm"># back to 1D</span>
+
+<span class="cm"># Common in deep learning: images are (batch, height, width, channels)</span>
+images = np.random.<span class="fn">rand</span>(<span class="num">32</span>, <span class="num">64</span>, <span class="num">64</span>, <span class="num">3</span>)  <span class="cm"># 32 images, 64×64, RGB</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Linear Algebra with NumPy</h2>
+    <p>Linear algebra is the mathematics of AI. Neural networks are essentially sequences of matrix multiplications. NumPy's linalg module covers all the fundamentals.</p>
+    <div class="code-block"><span class="cm"># Matrix multiplication (dot product)</span>
+A = np.<span class="fn">array</span>([[<span class="num">1</span>,<span class="num">2</span>],[<span class="num">3</span>,<span class="num">4</span>]])
+B = np.<span class="fn">array</span>([[<span class="num">5</span>,<span class="num">6</span>],[<span class="num">7</span>,<span class="num">8</span>]])
+
+<span class="fn">print</span>(np.<span class="fn">dot</span>(A, B))    <span class="cm"># [[19 22] [43 50]]</span>
+<span class="fn">print</span>(A @ B)           <span class="cm"># same result (@ operator)</span>
+
+<span class="cm"># Transpose</span>
+<span class="fn">print</span>(A.T)   <span class="cm"># [[1 3] [2 4]]</span>
+
+<span class="cm"># Determinant, inverse, eigenvalues</span>
+<span class="fn">print</span>(np.linalg.<span class="fn">det</span>(A))       <span class="cm"># -2.0</span>
+<span class="fn">print</span>(np.linalg.<span class="fn">inv</span>(A))       <span class="cm"># inverse matrix</span>
+vals, vecs = np.linalg.<span class="fn">eig</span>(A) <span class="cm"># eigenvalues & vectors</span></div>
+
+    <div class="callout info"><div class="callout-icon">ℹ️</div><div class="callout-text"><strong>Why Matrix Multiplication?</strong> A neural network layer computes: output = activation(W · x + b) where W is the weight matrix, x is input, b is bias. This is pure matrix math — which NumPy (and PyTorch/TensorFlow) execute on GPUs at blazing speed.</div></div>
+  </div>
+
+  <div class="summary-box"><h3>Chapter Summary</h3><ul><li>NumPy provides the ndarray — a fast, multi-dimensional array optimized for numerical computation</li><li>Create arrays: np.array(), np.zeros(), np.ones(), np.arange(), np.random.rand()</li><li>Array operations are element-wise and vectorized — no Python loops needed (100× faster)</li><li>Broadcasting applies operations between arrays of different shapes automatically</li><li>Boolean indexing filters arrays by condition — essential for data preprocessing</li><li>reshape() changes array dimensions; flatten() converts to 1D</li><li>Linear algebra (dot product, transpose, inverse) is the math of neural networks</li></ul></div>
+  <div class="ch-quiz"><div class="ch-quiz-title">🧪 Chapter Quiz</div><div class="score-bar"><div><div class="score-count" id="sc-p3">0 / 3</div><div class="score-label">Questions answered correctly</div></div></div><div id="quiz-p3"></div></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PYTHON CH 4 — Pandas
+══════════════════════════════════ -->
+<div class="chapter-page" id="ch-p4">
+  <div class="topbar"><span class="topbar-track">🐍 Python for AI — Chapter 4</span><div class="topbar-nav"><button class="topbar-btn" onclick="showChapter('p3')">← Prev</button><button class="topbar-btn" onclick="showChapter('p5')">Next →</button></div></div>
+  <div class="ch-hero"><div class="ch-hero-glow"></div><div class="ch-track-tag">Python for AI · Chapter 04</div><div class="ch-title">Pandas for Data Analysis</div><div class="ch-subtitle">Load, clean, explore, and transform datasets with Pandas — the Swiss Army knife of data science.</div><div class="ch-meta"><div class="ch-meta-item">⏱ 65 min read</div><div class="ch-meta-item">📊 Intermediate</div><div class="ch-meta-item">🧪 3 Quiz Questions</div></div></div>
+
+  <div class="content-section">
+    <h2>DataFrames & Series</h2>
+    <p>Pandas has two core data structures. A <strong>Series</strong> is a one-dimensional labeled array (like a single column). A <strong>DataFrame</strong> is a two-dimensional table with rows and named columns — like an Excel spreadsheet or SQL table.</p>
+    <div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Create a Series</span>
+grades = pd.<span class="fn">Series</span>([<span class="num">85</span>, <span class="num">92</span>, <span class="num">78</span>, <span class="num">95</span>],
+                   index=[<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span>, <span class="str">"Diana"</span>])
+<span class="fn">print</span>(grades[<span class="str">"Bob"</span>])   <span class="cm"># 92</span>
+
+<span class="cm"># Create a DataFrame</span>
+data = {
+    <span class="str">"Name"</span>:    [<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span>, <span class="str">"Diana"</span>],
+    <span class="str">"Age"</span>:     [<span class="num">17</span>, <span class="num">18</span>, <span class="num">17</span>, <span class="num">19</span>],
+    <span class="str">"Score"</span>:   [<span class="num">85</span>, <span class="num">92</span>, <span class="num">78</span>, <span class="num">95</span>],
+    <span class="str">"Passed"</span>:  [<span class="num">True</span>, <span class="num">True</span>, <span class="num">True</span>, <span class="num">True</span>]
+}
+df = pd.<span class="fn">DataFrame</span>(data)
+<span class="fn">print</span>(df)
+<span class="fn">print</span>(df.shape)    <span class="cm"># (4, 4) → 4 rows, 4 columns</span>
+<span class="fn">print</span>(df.dtypes)   <span class="cm"># data type of each column</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Loading Data</h2>
+    <div class="code-block"><span class="cm"># Read CSV file</span>
+df = pd.<span class="fn">read_csv</span>(<span class="str">"students.csv"</span>)
+
+<span class="cm"># Read Excel file</span>
+df = pd.<span class="fn">read_excel</span>(<span class="str">"data.xlsx"</span>, sheet_name=<span class="str">"Sheet1"</span>)
+
+<span class="cm"># Read from URL (e.g. Kaggle datasets)</span>
+url = <span class="str">"https://raw.githubusercontent.com/.../iris.csv"</span>
+df = pd.<span class="fn">read_csv</span>(url)
+
+<span class="cm"># First look at the data</span>
+df.<span class="fn">head</span>()        <span class="cm"># first 5 rows</span>
+df.<span class="fn">tail</span>(<span class="num">10</span>)      <span class="cm"># last 10 rows</span>
+df.<span class="fn">info</span>()        <span class="cm"># columns, dtypes, non-null counts</span>
+df.<span class="fn">describe</span>()    <span class="cm"># statistics: count, mean, std, min/max</span>
+df.<span class="fn">shape</span>         <span class="cm"># (rows, columns)</span>
+df.<span class="fn">columns</span>       <span class="cm"># list of column names</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Selecting & Filtering Data</h2>
+    <div class="code-block"><span class="cm"># Select a single column → returns Series</span>
+<span class="fn">print</span>(df[<span class="str">"Score"</span>])
+
+<span class="cm"># Select multiple columns → returns DataFrame</span>
+<span class="fn">print</span>(df[[<span class="str">"Name"</span>, <span class="str">"Score"</span>]])
+
+<span class="cm"># Select by position: .iloc[row, col]</span>
+<span class="fn">print</span>(df.<span class="fn">iloc</span>[<span class="num">0</span>])         <span class="cm"># first row</span>
+<span class="fn">print</span>(df.<span class="fn">iloc</span>[<span class="num">1</span>:<span class="num">3</span>, <span class="num">0</span>:<span class="num">2</span>]) <span class="cm"># rows 1-2, cols 0-1</span>
+
+<span class="cm"># Select by label: .loc[row_label, col_label]</span>
+<span class="fn">print</span>(df.<span class="fn">loc</span>[<span class="num">0</span>, <span class="str">"Name"</span>])   <span class="cm"># "Alice"</span>
+
+<span class="cm"># Boolean filtering — the bread and butter of EDA</span>
+high_scorers = df[df[<span class="str">"Score"</span>] >= <span class="num">90</span>]
+seniors = df[df[<span class="str">"Age"</span>] == <span class="num">18</span>]
+
+<span class="cm"># Multiple conditions</span>
+top = df[(df[<span class="str">"Score"</span>] >= <span class="num">85</span>) &amp; (df[<span class="str">"Passed"</span>] == <span class="num">True</span>)]</div>
+  </div>
+
+  <div class="content-section">
+    <h2>Data Cleaning</h2>
+    <p>Real-world datasets are messy. Data cleaning is the most critical step in any AI project — garbage in, garbage out.</p>
+    <div class="code-block"><span class="cm"># Check for missing values</span>
+<span class="fn">print</span>(df.<span class="fn">isnull</span>().<span class="fn">sum</span>())    <span class="cm"># count NaN per column</span>
+
+<span class="cm"># Drop rows with any NaN</span>
+df_clean = df.<span class="fn">dropna</span>()
+
+<span class="cm"># Drop only if specific column is NaN</span>
+df_clean = df.<span class="fn">dropna</span>(subset=[<span class="str">"Score"</span>])
+
+<span class="cm"># Fill missing values</span>
+df[<span class="str">"Score"</span>].<span class="fn">fillna</span>(df[<span class="str">"Score"</span>].<span class="fn">mean</span>(), inplace=<span class="num">True</span>)  <span class="cm"># fill with mean</span>
+df[<span class="str">"Grade"</span>].<span class="fn">fillna</span>(<span class="str">"Unknown"</span>, inplace=<span class="num">True</span>)           <span class="cm"># fill with constant</span>
+
+<span class="cm"># Remove duplicates</span>
+df = df.<span class="fn">drop_duplicates</span>()
+
+<span class="cm"># Rename columns</span>
+df = df.<span class="fn">rename</span>(columns={<span class="str">"Score"</span>: <span class="str">"Exam_Score"</span>})
+
+<span class="cm"># Change data type</span>
+df[<span class="str">"Age"</span>] = df[<span class="str">"Age"</span>].<span class="fn">astype</span>(<span class="fn">int</span>)
+
+<span class="cm"># Add a new column</span>
+df[<span class="str">"Grade"</span>] = df[<span class="str">"Score"</span>].<span class="fn">apply</span>(<span class="kw">lambda</span> x: <span class="str">"A"</span> <span class="kw">if</span> x>=<span class="num">90</span> <span class="kw">else</span> <span class="str">"B"</span> <span class="kw">if</span> x>=<span class="num">80</span> <span class="kw">else</span> <span class="str">"C"</span>)</div>
+  </div>
+
+  <div class="content-section">
+    <h2>GroupBy & Aggregation</h2>
+    <div class="code-block"><span class="cm"># GroupBy — split, apply, combine</span>
+<span class="cm"># Average score per grade level</span>
+avg_by_grade = df.<span class="fn">groupby</span>(<span class="str">"Grade"</span>)[<span class="str">"Score"</span>].<span class="fn">mean</span>()
+<span class="fn">print</span>(avg_by_grade)
+
+<span class="cm"># Multiple aggregations</span>
+summary = df.<span class="fn">groupby</span>(<span class="str">"Grade"</span>)[<span class="str">"Score"</span>].<span class="fn">agg</span>(
+    [<span class="str">"mean"</span>, <span class="str">"max"</span>, <span class="str">"min"</span>, <span class="str">"count"</span>]
+)
+
+<span class="cm"># Value counts — frequency of each unique value</span>
+<span class="fn">print</span>(df[<span class="str">"Grade"</span>].<span class="fn">value_counts</span>())
+<span class="cm"># A    2</span>
+<span class="cm"># B    1</span>
+<span class="cm"># C    1</span>
+
+<span class="cm"># Pivot table</span>
+pivot = df.<span class="fn">pivot_table</span>(values=<span class="str">"Score"</span>, index=<span class="str">"Grade"</span>, aggfunc=<span class="str">"mean"</span>)</div>
+  </div>
+
+  <div class="content-section">
+    <h2>EDA — Exploratory Data Analysis</h2>
+    <p>Before building any ML model, you must understand your data. EDA is the process of summarizing the main characteristics of a dataset, often visually.</p>
+    <div class="project-card">
+      <h4>🔍 EDA Checklist for Any Dataset</h4>
+      <p>Run through these steps on every new dataset before touching ML:</p>
+      <div class="project-steps">
+        <div class="project-step"><div class="project-step-num">1</div><span>df.shape, df.head(), df.info() — understand size and structure</span></div>
+        <div class="project-step"><div class="project-step-num">2</div><span>df.describe() — check ranges, means, and detect outliers via min/max</span></div>
+        <div class="project-step"><div class="project-step-num">3</div><span>df.isnull().sum() — find missing values per column</span></div>
+        <div class="project-step"><div class="project-step-num">4</div><span>df[col].value_counts() — understand distribution of categorical columns</span></div>
+        <div class="project-step"><div class="project-step-num">5</div><span>df.corr() — find correlations between numerical features</span></div>
+        <div class="project-step"><div class="project-step-num">6</div><span>Plot histograms, scatter plots, boxplots — look for patterns and anomalies</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-box"><h3>Chapter Summary</h3><ul><li>Series is a labeled 1D array; DataFrame is a 2D labeled table — the core Pandas structures</li><li>Load data with pd.read_csv() / read_excel(); explore with head(), info(), describe()</li><li>Select columns with df["col"]; filter rows with boolean conditions</li><li>iloc for positional access; loc for label-based access</li><li>Clean data: dropna(), fillna(), drop_duplicates(), rename(), astype(), apply()</li><li>groupby() splits data into groups for aggregation (mean, sum, count, etc.)</li><li>EDA is mandatory before any ML — understand your data before modeling it</li></ul></div>
+  <div class="ch-quiz"><div class="ch-quiz-title">🧪 Chapter Quiz</div><div class="score-bar"><div><div class="score-count" id="sc-p4">0 / 3</div><div class="score-label">Questions answered correctly</div></div></div><div id="quiz-p4"></div></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PYTHON CH 5 — Visualization
+══════════════════════════════════ -->
+<div class="chapter-page" id="ch-p5">
+  <div class="topbar"><span class="topbar-track">🐍 Python for AI — Chapter 5</span><div class="topbar-nav"><button class="topbar-btn" onclick="showChapter('p4')">← Prev</button><button class="topbar-btn" onclick="showChapter('p6')">Next →</button></div></div>
+  <div class="ch-hero"><div class="ch-hero-glow"></div><div class="ch-track-tag">Python for AI · Chapter 05</div><div class="ch-title">Data Visualization</div><div class="ch-subtitle">Tell stories with data using Matplotlib and Seaborn — essential for EDA, model evaluation, and communicating insights.</div><div class="ch-meta"><div class="ch-meta-item">⏱ 55 min read</div><div class="ch-meta-item">📊 Intermediate</div><div class="ch-meta-item">🧪 3 Quiz Questions</div></div></div>
+
+  <div class="content-section">
+    <h2>Matplotlib — The Foundation</h2>
+    <p>Matplotlib is Python's most widely used plotting library. It gives you pixel-level control over every element of a plot. Almost every other Python visualization library (Seaborn, Pandas plots) is built on top of Matplotlib.</p>
+    <div class="code-block"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># ── LINE PLOT ──</span>
+epochs = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>))
+train_loss = [<span class="num">0.9</span>, <span class="num">0.75</span>, <span class="num">0.6</span>, <span class="num">0.5</span>, <span class="num">0.42</span>, <span class="num">0.35</span>, <span class="num">0.3</span>, <span class="num">0.26</span>, <span class="num">0.23</span>, <span class="num">0.21</span>]
+val_loss   = [<span class="num">0.95</span>, <span class="num">0.8</span>, <span class="num">0.65</span>, <span class="num">0.56</span>, <span class="num">0.5</span>, <span class="num">0.46</span>, <span class="num">0.44</span>, <span class="num">0.43</span>, <span class="num">0.43</span>, <span class="num">0.44</span>]
+
+plt.<span class="fn">figure</span>(figsize=(<span class="num">8</span>, <span class="num">5</span>))
+plt.<span class="fn">plot</span>(epochs, train_loss, label=<span class="str">"Train Loss"</span>, color=<span class="str">"#00C2FF"</span>, linewidth=<span class="num">2</span>)
+plt.<span class="fn">plot</span>(epochs, val_loss,   label=<span class="str">"Val Loss"</span>,   color=<span class="str">"#FF4FCB"</span>, linewidth=<span class="num">2</span>, linestyle=<span class="str">"--"</span>)
+plt.<span class="fn">xlabel</span>(<span class="str">"Epoch"</span>)
+plt.<span class="fn">ylabel</span>(<span class="str">"Loss"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Training vs Validation Loss"</span>)
+plt.<span class="fn">legend</span>()
+plt.<span class="fn">grid</span>(<span class="num">True</span>, alpha=<span class="num">0.3</span>)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">show</span>()</div>
+    <div class="callout tip"><div class="callout-icon">💡</div><div class="callout-text"><strong>AI Use Case:</strong> The training/validation loss curve above is the most important plot in deep learning. If val_loss starts increasing while train_loss decreases, the model is overfitting — time to add regularization.</div></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Bar, Scatter & Histogram</h2>
+    <div class="code-block"><span class="cm"># ── BAR CHART ──</span>
+categories = [<span class="str">"Cloud"</span>, <span class="str">"AI"</span>, <span class="str">"Python"</span>, <span class="str">"Math"</span>]
+scores     = [<span class="num">88</span>, <span class="num">92</span>, <span class="num">79</span>, <span class="num">85</span>]
+colors     = [<span class="str">"#00C2FF"</span>, <span class="str">"#FF4FCB"</span>, <span class="str">"#FFD93D"</span>, <span class="str">"#00E5A0"</span>]
+
+plt.<span class="fn">bar</span>(categories, scores, color=colors, edgecolor=<span class="str">"white"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Subject-wise Scores"</span>)
+plt.<span class="fn">ylabel</span>(<span class="str">"Score"</span>)
+plt.<span class="fn">ylim</span>(<span class="num">60</span>, <span class="num">100</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># ── SCATTER PLOT ──</span>
+study_hours = np.random.<span class="fn">normal</span>(<span class="num">6</span>, <span class="num">1.5</span>, <span class="num">100</span>)
+exam_scores = study_hours * <span class="num">8</span> + np.random.<span class="fn">normal</span>(<span class="num">0</span>, <span class="num">5</span>, <span class="num">100</span>)
+
+plt.<span class="fn">scatter</span>(study_hours, exam_scores, alpha=<span class="num">0.6</span>, color=<span class="str">"#FFD93D"</span>)
+plt.<span class="fn">xlabel</span>(<span class="str">"Study Hours"</span>)
+plt.<span class="fn">ylabel</span>(<span class="str">"Exam Score"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Study Hours vs Exam Score"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># ── HISTOGRAM ──</span>
+data = np.random.<span class="fn">normal</span>(<span class="num">70</span>, <span class="num">15</span>, <span class="num">500</span>)
+plt.<span class="fn">hist</span>(data, bins=<span class="num">30</span>, color=<span class="str">"#00C2FF"</span>, edgecolor=<span class="str">"white"</span>, alpha=<span class="num">0.7</span>)
+plt.<span class="fn">title</span>(<span class="str">"Score Distribution (Normal)"</span>)
+plt.<span class="fn">show</span>()</div>
+  </div>
+
+  <div class="content-section">
+    <h2>Subplots — Multiple Plots in One Figure</h2>
+    <div class="code-block">fig, axes = plt.<span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">3</span>, figsize=(<span class="num">15</span>, <span class="num">4</span>))
+
+<span class="cm"># Plot on each axis</span>
+axes[<span class="num">0</span>].<span class="fn">plot</span>(epochs, train_loss, color=<span class="str">"#00C2FF"</span>)
+axes[<span class="num">0</span>].<span class="fn">set_title</span>(<span class="str">"Training Loss"</span>)
+
+axes[<span class="num">1</span>].<span class="fn">bar</span>(categories, scores, color=<span class="str">"#FFD93D"</span>)
+axes[<span class="num">1</span>].<span class="fn">set_title</span>(<span class="str">"Subject Scores"</span>)
+
+axes[<span class="num">2</span>].<span class="fn">hist</span>(data, bins=<span class="num">20</span>, color=<span class="str">"#FF4FCB"</span>)
+axes[<span class="num">2</span>].<span class="fn">set_title</span>(<span class="str">"Score Distribution"</span>)
+
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">show</span>()</div>
+  </div>
+
+  <div class="content-section">
+    <h2>Seaborn — Statistical Visualization</h2>
+    <p>Seaborn is built on top of Matplotlib and provides beautiful statistical plots with less code. It integrates natively with Pandas DataFrames.</p>
+    <div class="code-block"><span class="kw">import</span> seaborn <span class="kw">as</span> sns
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Load built-in dataset</span>
+iris = sns.<span class="fn">load_dataset</span>(<span class="str">"iris"</span>)
+
+<span class="cm"># ── HEATMAP — Correlation Matrix ──</span>
+corr = iris.<span class="fn">drop</span>(<span class="str">"species"</span>, axis=<span class="num">1</span>).<span class="fn">corr</span>()
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="num">True</span>, cmap=<span class="str">"coolwarm"</span>, fmt=<span class="str">".2f"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Feature Correlation Heatmap"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># ── BOX PLOT — Distribution by Category ──</span>
+sns.<span class="fn">boxplot</span>(x=<span class="str">"species"</span>, y=<span class="str">"petal_length"</span>, data=iris,
+           palette=<span class="str">"Set2"</span>)
+plt.<span class="fn">title</span>(<span class="str">"Petal Length by Species"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># ── PAIRPLOT — All Features vs All Features ──</span>
+sns.<span class="fn">pairplot</span>(iris, hue=<span class="str">"species"</span>, palette=<span class="str">"husl"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># ── VIOLIN PLOT ──</span>
+sns.<span class="fn">violinplot</span>(x=<span class="str">"species"</span>, y=<span class="str">"sepal_width"</span>, data=iris)</div>
+
+    <div class="callout info"><div class="callout-icon">📊</div><div class="callout-text"><strong>Heatmaps for AI:</strong> Correlation heatmaps reveal which features are related. Highly correlated features may be redundant — you can drop one. A feature with 0 correlation to the target variable is useless for prediction.</div></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Choosing the Right Chart</h2>
+    <table class="comp-table">
+      <tr><th>Chart Type</th><th>Best For</th><th>Example Use in AI</th></tr>
+      <tr><td>Line Plot</td><td>Trends over time/epochs</td><td>Training loss curve, accuracy over epochs</td></tr>
+      <tr><td>Bar Chart</td><td>Comparing categories</td><td>Feature importance, class distribution</td></tr>
+      <tr><td>Histogram</td><td>Distribution of values</td><td>Feature distribution, label balance check</td></tr>
+      <tr><td>Scatter Plot</td><td>Relationship between 2 variables</td><td>Actual vs predicted values, cluster visualization</td></tr>
+      <tr><td>Heatmap</td><td>Matrix of values / correlations</td><td>Correlation matrix, confusion matrix visualization</td></tr>
+      <tr><td>Box Plot</td><td>Distribution + outliers by category</td><td>Feature analysis per class, outlier detection</td></tr>
+      <tr><td>Pairplot</td><td>All pairwise relationships</td><td>Initial EDA on small datasets</td></tr>
+    </table>
+  </div>
+
+  <div class="summary-box"><h3>Chapter Summary</h3><ul><li>Matplotlib gives full control: plt.plot(), plt.bar(), plt.scatter(), plt.hist()</li><li>Always label axes, add a title, and use legend for multi-line plots</li><li>plt.subplots() creates multiple plots in one figure — great for comparison</li><li>Seaborn is built on Matplotlib — cleaner API for statistical plots with DataFrames</li><li>Key Seaborn plots: heatmap (correlations), boxplot (distributions), pairplot (all-vs-all EDA)</li><li>Choose chart type based on what you want to show: trends, comparisons, distributions, or relationships</li></ul></div>
+  <div class="ch-quiz"><div class="ch-quiz-title">🧪 Chapter Quiz</div><div class="score-bar"><div><div class="score-count" id="sc-p5">0 / 3</div><div class="score-label">Questions answered correctly</div></div></div><div id="quiz-p5"></div></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PYTHON CH 6 — Scikit-Learn
+══════════════════════════════════ -->
+<div class="chapter-page" id="ch-p6">
+  <div class="topbar"><span class="topbar-track">🐍 Python for AI — Chapter 6 (Final)</span><div class="topbar-nav"><button class="topbar-btn" onclick="showChapter('p5')">← Prev</button><button class="topbar-btn" disabled>🎉 Track Complete!</button></div></div>
+  <div class="ch-hero"><div class="ch-hero-glow"></div><div class="ch-track-tag">Python for AI · Chapter 06</div><div class="ch-title">Machine Learning with Scikit-Learn</div><div class="ch-subtitle">Put everything together — build, train, evaluate, and export real ML models with Scikit-Learn from scratch.</div><div class="ch-meta"><div class="ch-meta-item">⏱ 70 min read</div><div class="ch-meta-item">📊 Intermediate–Advanced</div><div class="ch-meta-item">🧪 3 Quiz Questions</div></div></div>
+
+  <div class="content-section">
+    <h2>The Scikit-Learn API</h2>
+    <p>Scikit-Learn is the gold standard for classical machine learning in Python. It provides a clean, consistent API across all algorithms — every model follows the same pattern: import → instantiate → fit → predict → evaluate.</p>
+    <div class="diagram">
+      <div class="d-title">Universal Scikit-Learn Workflow</div>
+      <div><span class="d-py">1. Load & Explore Data</span>  (Pandas + NumPy)</div>
+      <div>↓</div>
+      <div><span class="d-py">2. Preprocess</span>  (scale, encode, handle nulls)</div>
+      <div>↓</div>
+      <div><span class="d-py">3. Split</span>  train_test_split(X, y, test_size=0.2)</div>
+      <div>↓</div>
+      <div><span class="d-py">4. Train</span>  model.fit(X_train, y_train)</div>
+      <div>↓</div>
+      <div><span class="d-py">5. Predict</span>  y_pred = model.predict(X_test)</div>
+      <div>↓</div>
+      <div><span class="d-green">6. Evaluate</span>  accuracy_score, confusion_matrix, classification_report</div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Preprocessing — Feature Scaling & Encoding</h2>
+    <div class="code-block"><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, MinMaxScaler, LabelEncoder
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># ── Standardization (mean=0, std=1) ──</span>
+<span class="cm"># Use for: SVM, logistic regression, neural networks</span>
+scaler = <span class="fn">StandardScaler</span>()
+X = np.<span class="fn">array</span>([[<span class="num">10</span>, <span class="num">200</span>], [<span class="num">20</span>, <span class="num">400</span>], [<span class="num">30</span>, <span class="num">600</span>]])
+X_scaled = scaler.<span class="fn">fit_transform</span>(X)
+
+<span class="cm"># ── Min-Max Normalization (range 0 to 1) ──</span>
+<span class="cm"># Use for: neural networks, image pixel values</span>
+minmax = <span class="fn">MinMaxScaler</span>()
+X_norm = minmax.<span class="fn">fit_transform</span>(X)
+
+<span class="cm"># ── Label Encoding — categorical → numbers ──</span>
+le = <span class="fn">LabelEncoder</span>()
+labels = [<span class="str">"cat"</span>, <span class="str">"dog"</span>, <span class="str">"cat"</span>, <span class="str">"bird"</span>]
+encoded = le.<span class="fn">fit_transform</span>(labels)   <span class="cm"># [1, 2, 1, 0]</span>
+
+<span class="cm"># ── One-Hot Encoding — for nominal categories ──</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> OneHotEncoder
+<span class="cm"># "cat" → [1,0,0], "dog" → [0,0,1], "bird" → [0,1,0]</span></div>
+    <div class="callout warning"><div class="callout-icon">⚠️</div><div class="callout-text"><strong>Critical Rule:</strong> Always fit the scaler on training data only (scaler.fit_transform(X_train)), then transform test data separately (scaler.transform(X_test)). Never fit on test data — this leaks information about the test set.</div></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Train-Test Split</h2>
+    <div class="code-block"><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># X = features (input), y = labels (output)</span>
+df = pd.<span class="fn">read_csv</span>(<span class="str">"iris.csv"</span>)
+X = df.<span class="fn">drop</span>(<span class="str">"species"</span>, axis=<span class="num">1</span>)   <span class="cm"># all columns except target</span>
+y = df[<span class="str">"species"</span>]                   <span class="cm"># target column</span>
+
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(
+    X, y,
+    test_size=<span class="num">0.2</span>,       <span class="cm"># 20% test, 80% train</span>
+    random_state=<span class="num">42</span>,     <span class="cm"># reproducibility</span>
+    stratify=y            <span class="cm"># keep class proportions</span>
+)
+<span class="fn">print</span>(X_train.shape)   <span class="cm"># (120, 4)</span>
+<span class="fn">print</span>(X_test.shape)    <span class="cm"># (30, 4)</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Classification — Decision Tree & KNN</h2>
+    <div class="code-block"><span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeClassifier
+<span class="kw">from</span> sklearn.neighbors <span class="kw">import</span> KNeighborsClassifier
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> accuracy_score, classification_report, confusion_matrix
+
+<span class="cm"># ── Decision Tree ──</span>
+dt = <span class="fn">DecisionTreeClassifier</span>(max_depth=<span class="num">5</span>, random_state=<span class="num">42</span>)
+dt.<span class="fn">fit</span>(X_train, y_train)
+y_pred_dt = dt.<span class="fn">predict</span>(X_test)
+<span class="fn">print</span>(<span class="str">f"DT Accuracy: {accuracy_score(y_test, y_pred_dt):.2%}"</span>)
+<span class="cm"># DT Accuracy: 93.33%</span>
+
+<span class="cm"># ── K-Nearest Neighbors ──</span>
+knn = <span class="fn">KNeighborsClassifier</span>(n_neighbors=<span class="num">5</span>)
+knn.<span class="fn">fit</span>(X_train, y_train)
+y_pred_knn = knn.<span class="fn">predict</span>(X_test)
+<span class="fn">print</span>(<span class="str">f"KNN Accuracy: {accuracy_score(y_test, y_pred_knn):.2%}"</span>)
+
+<span class="cm"># ── Full evaluation report ──</span>
+<span class="fn">print</span>(<span class="fn">classification_report</span>(y_test, y_pred_dt))
+<span class="cm"># Shows precision, recall, f1-score for each class</span>
+
+<span class="cm"># ── Confusion Matrix ──</span>
+cm = <span class="fn">confusion_matrix</span>(y_test, y_pred_dt)
+<span class="fn">print</span>(cm)</div>
+  </div>
+
+  <div class="content-section">
+    <h2>Regression — Linear Regression</h2>
+    <div class="code-block"><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> mean_absolute_error, mean_squared_error, r2_score
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Simulate house price data</span>
+np.random.<span class="fn">seed</span>(<span class="num">42</span>)
+size = np.random.<span class="fn">normal</span>(<span class="num">1500</span>, <span class="num">400</span>, <span class="num">200</span>).reshape(-<span class="num">1</span>, <span class="num">1</span>)
+price = size * <span class="num">150</span> + np.random.<span class="fn">normal</span>(<span class="num">0</span>, <span class="num">30000</span>, <span class="num">200</span>)
+
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(size, price, test_size=<span class="num">0.2</span>)
+
+<span class="cm"># Train</span>
+lr = <span class="fn">LinearRegression</span>()
+lr.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="cm"># Predict</span>
+y_pred = lr.<span class="fn">predict</span>(X_test)
+
+<span class="cm"># Evaluate</span>
+<span class="fn">print</span>(<span class="str">f"MAE:  ${mean_absolute_error(y_test, y_pred):,.0f}"</span>)
+<span class="fn">print</span>(<span class="str">f"RMSE: ${np.sqrt(mean_squared_error(y_test, y_pred)):,.0f}"</span>)
+<span class="fn">print</span>(<span class="str">f"R²:   {r2_score(y_test, y_pred):.4f}"</span>)
+
+<span class="cm"># Coefficients</span>
+<span class="fn">print</span>(<span class="str">f"Slope: {lr.coef_[0]:.2f}"</span>)         <span class="cm"># ~150</span>
+<span class="fn">print</span>(<span class="str">f"Intercept: {lr.intercept_:.2f}"</span>)</div>
+  </div>
+
+  <div class="content-section">
+    <h2>End-to-End Project: Iris Flower Classification</h2>
+    <div class="project-card">
+      <h4>🌸 Complete ML Project — Iris Classification</h4>
+      <p>Classify iris flowers into 3 species (Setosa, Versicolor, Virginica) using petal/sepal measurements.</p>
+      <div class="project-steps">
+        <div class="project-step"><div class="project-step-num">1</div><span><strong>Load Data:</strong> pd.read_csv() or sklearn.datasets.load_iris()</span></div>
+        <div class="project-step"><div class="project-step-num">2</div><span><strong>EDA:</strong> df.describe(), sns.pairplot(), df.isnull().sum()</span></div>
+        <div class="project-step"><div class="project-step-num">3</div><span><strong>Preprocess:</strong> train_test_split(X, y, test_size=0.2, stratify=y)</span></div>
+        <div class="project-step"><div class="project-step-num">4</div><span><strong>Scale:</strong> StandardScaler().fit_transform(X_train) → transform(X_test)</span></div>
+        <div class="project-step"><div class="project-step-num">5</div><span><strong>Train Multiple Models:</strong> DecisionTree, KNN, RandomForest — compare accuracy</span></div>
+        <div class="project-step"><div class="project-step-num">6</div><span><strong>Evaluate:</strong> classification_report(), confusion_matrix(), plot with Seaborn heatmap</span></div>
+        <div class="project-step"><div class="project-step-num">7</div><span><strong>Save Model:</strong> import joblib; joblib.dump(best_model, "iris_model.pkl")</span></div>
+      </div>
+    </div>
+    <div class="code-block"><span class="cm"># Complete pipeline — from raw data to saved model</span>
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> load_iris
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+<span class="kw">import</span> joblib
+
+<span class="cm"># Load</span>
+iris = <span class="fn">load_iris</span>()
+X, y = iris.data, iris.target
+
+<span class="cm"># Build a Pipeline (scaler + model in one)</span>
+pipeline = <span class="fn">Pipeline</span>([
+    (<span class="str">"scaler"</span>, <span class="fn">StandardScaler</span>()),
+    (<span class="str">"model"</span>,  <span class="fn">RandomForestClassifier</span>(n_estimators=<span class="num">100</span>, random_state=<span class="num">42</span>))
+])
+
+<span class="cm"># Cross-validation — more reliable than single split</span>
+scores = <span class="fn">cross_val_score</span>(pipeline, X, y, cv=<span class="num">5</span>, scoring=<span class="str">"accuracy"</span>)
+<span class="fn">print</span>(<span class="str">f"CV Accuracy: {scores.mean():.2%} ± {scores.std():.2%}"</span>)
+<span class="cm"># CV Accuracy: 96.67% ± 2.49%</span>
+
+<span class="cm"># Train on full dataset and save</span>
+pipeline.<span class="fn">fit</span>(X, y)
+joblib.<span class="fn">dump</span>(pipeline, <span class="str">"iris_classifier.pkl"</span>)
+
+<span class="cm"># Load and use saved model</span>
+loaded = joblib.<span class="fn">load</span>(<span class="str">"iris_classifier.pkl"</span>)
+prediction = loaded.<span class="fn">predict</span>([[<span class="num">5.1</span>, <span class="num">3.5</span>, <span class="num">1.4</span>, <span class="num">0.2</span>]])
+<span class="fn">print</span>(<span class="str">f"Predicted: {iris.target_names[prediction[0]]}"</span>)
+<span class="cm"># Predicted: setosa</span></div>
+  </div>
+
+  <div class="content-section">
+    <h2>Common ML Algorithms Cheatsheet</h2>
+    <table class="comp-table">
+      <tr><th>Algorithm</th><th>Type</th><th>Best For</th><th>Scikit-Learn Class</th></tr>
+      <tr><td>Linear Regression</td><td>Regression</td><td>Continuous output, linear relationship</td><td>LinearRegression()</td></tr>
+      <tr><td>Logistic Regression</td><td>Classification</td><td>Binary/multi-class, interpretable</td><td>LogisticRegression()</td></tr>
+      <tr><td>Decision Tree</td><td>Both</td><td>Interpretable rules, non-linear</td><td>DecisionTreeClassifier()</td></tr>
+      <tr><td>Random Forest</td><td>Both</td><td>High accuracy, handles noise</td><td>RandomForestClassifier()</td></tr>
+      <tr><td>SVM</td><td>Both</td><td>High-dimensional data, small datasets</td><td>SVC()</td></tr>
+      <tr><td>KNN</td><td>Both</td><td>Simple, no training, non-linear</td><td>KNeighborsClassifier()</td></tr>
+      <tr><td>K-Means</td><td>Clustering</td><td>Find groups without labels</td><td>KMeans()</td></tr>
+    </table>
+  </div>
+
+  <div class="summary-box">
+    <h3>🎓 Python for AI Track — Complete!</h3>
+    <ul>
+      <li>Scikit-Learn API: import → instantiate → fit → predict → evaluate (same for all models)</li>
+      <li>Always scale features; fit scaler on train set only, then transform test</li>
+      <li>train_test_split() with stratify=y preserves class balance in splits</li>
+      <li>Evaluate classifiers: accuracy_score, classification_report, confusion_matrix</li>
+      <li>Evaluate regressors: MAE, RMSE, R² score</li>
+      <li>Use Pipeline to chain preprocessing + model — prevents data leakage</li>
+      <li>cross_val_score() is more reliable than a single train/test split</li>
+      <li>Save models with joblib.dump(); reload with joblib.load()</li>
+    </ul>
+  </div>
+
+  <div class="callout tip" style="margin-top:1.5rem">
+    <div class="callout-icon">🚀</div>
+    <div class="callout-text"><strong>You've completed the Python for AI track!</strong> You now know Python basics, data structures, NumPy, Pandas, visualization, and ML with Scikit-Learn. Your next step: pick a Kaggle dataset, build a complete project, and put it on GitHub. That's how you get hired.</div>
+  </div>
+
+  <div class="ch-quiz">
+    <div class="ch-quiz-title">🧪 Final Chapter Quiz</div>
+    <div class="score-bar"><div><div class="score-count" id="sc-p6">0 / 3</div><div class="score-label">Questions answered correctly</div></div></div>
+    <div id="quiz-p6"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── QUIZ DATA ──
+const QUIZ_DATA = {
+  p1: [
+    {q:"What is the output of: type(3.14)?", opts:["int","str","float","double"], ans:2},
+    {q:"Which keyword is used to define a function in Python?", opts:["func","define","def","function"], ans:2},
+    {q:"What does the 'import' statement do?", opts:["Creates a new variable","Loads a module into the program","Defines a class","Prints output"], ans:1}
+  ],
+  p2: [
+    {q:"Which data structure in Python is immutable?", opts:["List","Dictionary","Set","Tuple"], ans:3},
+    {q:"What is the output of: len({'a':1, 'b':2})?", opts:["1","2","3","Error"], ans:1},
+    {q:"List comprehension [x**2 for x in range(3)] gives:", opts:["[0,1,2]","[1,4,9]","[0,1,4]","[0,2,4]"], ans:2}
+  ],
+  p3: [
+    {q:"In NumPy, np.zeros((3,3)) creates:", opts:["A 3x3 matrix of ones","A 3x3 matrix of zeros","A list of 9 zeros","An error"], ans:1},
+    {q:"What does np.dot() compute?", opts:["Element-wise product","Dot product of two arrays","Array sum","Transpose"], ans:1},
+    {q:"NumPy is primarily used for:", opts:["Web development","Numerical computing","File handling","Database queries"], ans:1}
+  ],
+  p4: [
+    {q:"Which Pandas function reads a CSV file?", opts:["pd.load_csv()","pd.read_csv()","pd.open_csv()","pd.import_csv()"], ans:1},
+    {q:"df.dropna() in Pandas is used to:", opts:["Fill missing values","Remove rows with missing values","Drop a column","Sort the DataFrame"], ans:1},
+    {q:"GroupBy in Pandas is used for:", opts:["Merging tables","Splitting data and applying aggregate functions","Sorting rows","Filtering columns"], ans:1}
+  ],
+  p5: [
+    {q:"Which function creates a basic line plot in Matplotlib?", opts:["plt.scatter()","plt.bar()","plt.plot()","plt.hist()"], ans:2},
+    {q:"Seaborn is built on top of:", opts:["NumPy","Pandas","Matplotlib","Scikit-learn"], ans:2},
+    {q:"A heatmap is best used for visualizing:", opts:["Time series data","Correlation matrices","Pie charts","Geospatial data"], ans:1}
+  ],
+  p6: [
+    {q:"Which function splits data into training and test sets in Scikit-Learn?", opts:["split_data()","train_test_split()","test_train_split()","divide_data()"], ans:1},
+    {q:"fit() in Scikit-Learn is used to:", opts:["Load data","Train the model on data","Make predictions","Evaluate accuracy"], ans:1},
+    {q:"Which metric is used for regression evaluation (not classification)?", opts:["Accuracy","F1 Score","Mean Squared Error","Confusion Matrix"], ans:2}
+  ]
+};
+
+const scores = {}, answered = {}, visited = new Set();
+
+function buildQuiz(chId) {
+  const container = document.getElementById('quiz-' + chId);
+  if (!container || container.children.length > 0) return;
+  scores[chId] = 0;
+  answered[chId] = 0;
+  const letters = ['A','B','C','D'];
+  QUIZ_DATA[chId].forEach((mcq, qi) => {
+    const qid = `q-${chId}-${qi}`;
+    const div = document.createElement('div');
+    div.className = 'quiz-card';
+    div.innerHTML = `
+      <div class="quiz-q">Q${qi+1}. ${mcq.q}</div>
+      <div class="quiz-opts" id="${qid}">
+        ${mcq.opts.map((o,i)=>`
+          <div class="quiz-opt" onclick="answerQ('${chId}','${qid}',${i},${mcq.ans})">
+            <div class="opt-ltr">${letters[i]}</div><span>${o}</span>
+          </div>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="${qid}-fb"></div>`;
+    container.appendChild(div);
+  });
+}
+
+function answerQ(chId, qid, chosen, correct) {
+  const opts = document.querySelectorAll(`#${qid} .quiz-opt`);
+  const fb = document.getElementById(qid + '-fb');
+  opts.forEach(o => o.classList.add('disabled'));
+  const ok = chosen === correct;
+  opts[chosen].classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) opts[correct].classList.add('correct');
+  fb.className = 'quiz-feedback show ' + (ok ? 'ok' : 'no');
+  fb.textContent = ok ? '✅ Correct! Well done.' : `❌ Incorrect. Correct answer: ${['A','B','C','D'][correct]}.`;
+  if (ok) scores[chId]++;
+  answered[chId]++;
+  document.getElementById('sc-' + chId).textContent = `${scores[chId]} / ${QUIZ_DATA[chId].length}`;
+}
+
+const chMap = { p1:'ch-p1', p2:'ch-p2', p3:'ch-p3', p4:'ch-p4', p5:'ch-p5', p6:'ch-p6' };
+const sbIdx = { p1:0, p2:1, p3:2, p4:3, p5:4, p6:5 };
+
+function showChapter(id) {
+  document.querySelectorAll('.chapter-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  document.getElementById(chMap[id]).classList.add('active');
+  document.querySelectorAll('.sb-item')[sbIdx[id]].classList.add('active');
+  buildQuiz(id);
+  visited.add(id);
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function updateProgress() {
+  const total = Object.keys(chMap).length;
+  const done = visited.size;
+  const pct = (done / total) * 100;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Progress: ${done} / ${total} chapters`;
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Init
+visited.add('p1');
+updateProgress();
+buildQuiz('p1');
+</script>
+</body>
+</html>
